@@ -5,6 +5,14 @@
 Proyecto académico de Computación Gráfica de la Universidad Tecnológica de Pereira.
 Aventura narrativa 2D en español, desarrollada con Python y Pygame: siete capítulos y un epílogo.
 
+## Descargar el juego listo para jugar
+
+[Windows x64](https://github.com/jmontoya03/LaRebelionDeRobert/releases/latest/download/LaRebelionDeRobert-Windows-x64.zip) · [Linux x64](https://github.com/jmontoya03/LaRebelionDeRobert/releases/latest/download/LaRebelionDeRobert-Linux-x64.tar.gz)
+
+[Guía de instalación, galería y controles](https://la-rebelion-de-robert.oakcloak34.chatgpt.site/#descargas) · [Guía PDF](docs/Guia_instalacion_LaRebelionDeRobert.pdf)
+
+Para jugar, descarga el paquete de tu sistema desde esos enlaces, extrae toda la carpeta y abre el ejecutable. No necesitas instalar Python. Mantén `_internal` junto al ejecutable.
+
 ## Contenido
 
 - `main.py`, `src/` y `assets/`: juego y recursos.
@@ -21,7 +29,7 @@ La partida se genera localmente en `saves/progreso.json` y no se incluye en el r
 
 Instalar las dependencias de `requirements-build.txt` y ejecutar `python build.py` en el sistema de destino. El resultado se guarda en `release/`. El flujo de GitHub Actions compila cada plataforma en su propio entorno.
 
-Los paquetes finales incluyen ejecutable y recursos; no requieren instalar Python. Su publicación para jugadores se gestiona por separado. El GDD y el video son documentación del repositorio y no se incluyen como recursos necesarios para ejecutar el juego.
+Los paquetes finales incluyen ejecutable y recursos; no requieren instalar Python. Las descargas para jugadores están en GitHub Releases. El GDD y el video son documentación del repositorio y no se incluyen como recursos necesarios para ejecutar el juego.
 
 ## Controles
 

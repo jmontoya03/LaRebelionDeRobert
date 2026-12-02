@@ -1,0 +1,81 @@
+name: Publicar descargas del juego
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN_ID: '46965932982'
+      SOURCE_COMMIT: '96f794bbc989289f30e2b2e9e52f66cd9afa4778'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs
+          filter: blob:none
+      - name: Comprobar compilación original
+        run: |
+          test "$(gh run view "$BUILD_RUN_ID" --json conclusion --jq .conclusion)" = success
+          test "$(gh run view "$BUILD_RUN_ID" --json headSha --jq .headSha)" = "$SOURCE_COMMIT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '46965932982'
+          github-token: ${{ github.token }}
+          path: packages
+          merge-multiple: true
+      - name: Verificar integridad y contenido
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile, tarfile
+          folder = Path('packages')
+          for path in folder.glob('*.sha256'):
+              expected, name = path.read_text().strip().split(maxsplit=1)
+              archive = folder / name.strip()
+              with archive.open('rb') as source:
+                  assert hashlib.file_digest(source, 'sha256').hexdigest() == expected
+          windows = folder / 'LaRebelionDeRobert-Windows-x64.zip'
+          linux = folder / 'LaRebelionDeRobert-Linux-x64.tar.gz'
+          with zipfile.ZipFile(windows) as z:
+              names = z.namelist()
+              assert not any(n.endswith('.py') for n in names)
+              assert z.read('LaRebelionDeRobert/LaRebelionDeRobert.exe')[:2] == b'MZ'
+              assert any('/_internal/assets/' in n for n in names)
+          with tarfile.open(linux) as t:
+              names = t.getnames()
+              assert not any(n.endswith('.py') for n in names)
+              assert t.extractfile('LaRebelionDeRobert/LaRebelionDeRobert').read(4) == b'\x7fELF'
+              assert any('/_internal/assets/' in n for n in names)
+          print('Paquetes Windows y Linux verificados.')
+          PY
+      - name: Preparar publicación
+        run: |
+          cp docs/Guia_instalacion_LaRebelionDeRobert.pdf packages/
+          cat > release-notes.md <<'TXT'
+          # La Rebelión de Robert — Canción de Sangre y Ceniza
+
+          Versión 1.0.0 · Windows y Linux x64.
+
+          - **Windows:** descarga el ZIP, extrae toda la carpeta y abre `LaRebelionDeRobert.exe`.
+          - **Linux:** descarga el TAR.GZ, extrae toda la carpeta y ejecuta `LaRebelionDeRobert`. Si hace falta: `chmod +x LaRebelionDeRobert`.
+
+          No necesitas instalar Python. Conserva `_internal` junto al ejecutable.
+
+          [Guía de instalación y controles](https://la-rebelion-de-robert.oakcloak34.chatgpt.site/#descargas)
+
+          Siete capítulos, el epílogo «Un nuevo orden» y el códice de Poniente. F11 alterna ventana y pantalla completa.
+
+          Compilaciones generadas en GitHub Actions. Linux se compiló en Ubuntu 22.04 y pasó una prueba de arranque automatizada; la compilación de Windows terminó correctamente. Se incluyen sumas SHA-256.
+          TXT
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = true
+          else
+            gh release create v1.0.0 --draft --target "$SOURCE_COMMIT" --title 'La Rebelión de Robert v1.0.0 — Windows y Linux' --notes-file release-notes.md
+          fi
+          gh release upload v1.0.0 packages/* --clobber
+      - name: Publicar paquetes verificados
+        run: gh release edit v1.0.0 --draft=false --latest
