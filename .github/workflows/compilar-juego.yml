@@ -2,6 +2,7 @@ name: Compilar juego Windows y Linux
 on:
   workflow_dispatch:
   push:
+    branches: ['main']
     tags: ['v*']
 permissions:
   contents: read

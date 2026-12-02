@@ -1,0 +1,23 @@
+LA REBELIÓN DE ROBERT
+Canción de Sangre y Ceniza
+
+WINDOWS: extrae toda la carpeta y abre LaRebelionDeRobert.exe.
+LINUX: extrae toda la carpeta y ejecuta LaRebelionDeRobert.
+Si hace falta, habilita «Permitir ejecutar como programa» en sus propiedades.
+Desde la terminal: chmod +x LaRebelionDeRobert
+                    ./LaRebelionDeRobert
+
+No necesitas instalar Python. Mantén _internal junto al ejecutable.
+F11: pantalla completa / ventana. En pantalla completa también puedes
+usar el botón «Volver a ventana» en la esquina inferior derecha.
+El menú y el códice se seleccionan con el cursor.
+Los controles de cada capítulo aparecen dentro del juego.
+
+Las partidas se guardan por usuario:
+Windows: %APPDATA%\LaRebelionDeRobert\progreso.json
+Linux: ~/.local/share/LaRebelionDeRobert/progreso.json
+Nueva partida reinicia el progreso.
+
+Linux: versión x86_64. La compilación de GitHub Actions se hace en Ubuntu 22.04.
+Proyecto académico de Computación Gráfica — UTP.
+Proyecto de aficionados, sin afiliación oficial.
