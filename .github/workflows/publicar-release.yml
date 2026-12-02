@@ -37,7 +37,10 @@ jobs:
               expected, name = path.read_text().strip().split(maxsplit=1)
               archive = folder / name.strip()
               with archive.open('rb') as source:
-                  assert hashlib.file_digest(source, 'sha256').hexdigest() == expected
+                  digest = hashlib.sha256()
+                  for chunk in iter(lambda: source.read(1024 * 1024), b''):
+                      digest.update(chunk)
+                  assert digest.hexdigest() == expected
           windows = folder / 'LaRebelionDeRobert-Windows-x64.zip'
           linux = folder / 'LaRebelionDeRobert-Linux-x64.tar.gz'
           with zipfile.ZipFile(windows) as z:
