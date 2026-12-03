@@ -75,25 +75,26 @@ class HarrenhalScene:
             pygame.Rect(420, 0, self.ancho, self.alto)
         )
 
-        #Castillo y montañas
-        recorrido_camara = self.ancho_mundo - self.ancho
+        # Parallax: cuanto más lejana la capa, más lento se mueve.
+        # cielo (fijo) < castillo < vegetación < suelo (1.0)
+        recorrido_camara = max(1, self.ancho_mundo - self.ancho)
 
-        recorrido_castillo = (
-            self.capa_castillo.get_width() - self.ancho
-        )
-
-        offset_castillo = int(
-            camara_x * recorrido_castillo
-            / max(1, recorrido_camara)
-        )
+        #Castillo y montañas (capa lejana: desplazamiento lento)
+        offset_castillo = int(camara_x * 0.15)
 
         pantalla.blit(
             self.capa_castillo,
             (-offset_castillo, 0)
         )
 
-        #Vegetación
-        offset_delantera = int(camara_x * 0.30)
+        #Vegetación (capa cercana: recorre todo su ancho disponible)
+        recorrido_delantera = max(
+            0, self.capa_delantera.get_width() - self.ancho
+        )
+
+        offset_delantera = int(
+            camara_x * recorrido_delantera / recorrido_camara
+        )
 
         pos_y_delantera = 220
 
